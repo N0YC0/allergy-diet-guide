@@ -1,0 +1,15 @@
+{
+  "name": "Allergy Diet Guide",
+  "short_name": "Diet Guide",
+  "start_url": "./allergy_diet_guide_v5.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3B6D11",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

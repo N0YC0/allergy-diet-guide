@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3B6D11">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diet Guide">
+<link rel="manifest" href="manifest.json">
+<title>Allergy Diet Guide v5</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:16px;max-width:420px;margin:0 auto;background:#fff;color:#1a1a1a}
+.search-bar{position:relative;margin-bottom:10px}
+.search-bar input{width:100%;padding:9px 36px 9px 12px;border-radius:20px;border:1px solid #ccc;font-size:13px;outline:none;background:#f9f9f9}
+.search-bar input:focus{border-color:#999;background:#fff}
+.clear-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#999;font-size:14px;padding:2px 4px;display:none}
+.sr-item{border-radius:8px;padding:10px 12px;margin-bottom:6px;border:1px solid}
+.sr-item.green{background:#EAF3DE;border-color:#3B6D11}
+.sr-item.amber{background:#FAEEDA;border-color:#854F0B}
+.sr-item.red{background:#FCEBEB;border-color:#A32D2D}
+.sr-title{font-size:12px;font-weight:600;margin-bottom:3px}
+.sr-item.green .sr-title{color:#27500A}
+.sr-item.amber .sr-title{color:#633806}
+.sr-item.red .sr-title{color:#791F1F}
+.sr-body{font-size:11px;line-height:1.5}
+.sr-item.green .sr-body{color:#3B6D11}
+.sr-item.amber .sr-body{color:#854F0B}
+.sr-item.red .sr-body{color:#A32D2D}
+.sr-meta{font-size:10px;opacity:.7;margin-top:3px}
+.sr-empty{font-size:13px;color:#888;padding:12px 0;text-align:center}
+mark{background:#fff176;border-radius:2px;padding:0 1px}
+.nav{display:flex;gap:6px;padding:0 0 1rem;flex-wrap:wrap}
+.nav button{font-size:12px;padding:6px 12px;border-radius:20px;border:1px solid #ccc;background:transparent;cursor:pointer;color:#555;white-space:nowrap}
+.nav button.on{background:#f0f0f0;color:#111;font-weight:500;border-color:#999}
+.panel{display:none}
+.panel.on{display:block}
+.sec-title{font-size:13px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;margin-top:4px}
+.food-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.food-card{border-radius:8px;padding:10px 12px;border:1px solid}
+.food-card.green{background:#EAF3DE;border-color:#3B6D11}
+.food-card.amber{background:#FAEEDA;border-color:#854F0B}
+.food-card.red{background:#FCEBEB;border-color:#A32D2D}
+.food-title{font-size:12px;font-weight:600;margin-bottom:5px}
+.food-card.green .food-title{color:#27500A}
+.food-card.amber .food-title{color:#633806}
+.food-card.red .food-title{color:#791F1F}
+.food-items{font-size:11px;line-height:1.6}
+.food-card.green .food-items{color:#3B6D11}
+.food-card.amber .food-items{color:#854F0B}
+.food-card.red .food-items{color:#A32D2D}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px}
+.tag{font-size:10px;padding:1px 7px;border-radius:10px;font-weight:600;line-height:1.6}
+.g-sat{background:#EAF3DE;color:#27500A;border:1px solid #3B6D11}
+.g-raj{background:#FAEEDA;color:#633806;border:1px solid #854F0B}
+.g-tam{background:#F1EFE8;color:#444441;border:1px solid #5F5E5A}
+.g-par{background:#EEEDFE;color:#3C3489;border:1px solid #534AB7}
+.ev-strong{background:#EAF3DE;color:#27500A;border:1px solid #3B6D11}
+.ev-mod{background:#FAEEDA;color:#633806;border:1px solid #854F0B}
+.ev-weak{background:#FCEBEB;color:#791F1F;border:1px solid #A32D2D}
+.ev-doc{background:#E6F1FB;color:#0C447C;border:1px solid #185FA5}
+.sup-card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.sup-name{font-size:14px;font-weight:600;color:#111;margin-bottom:2px}
+.sup-dose{font-size:12px;color:#666;margin-bottom:6px}
+.sup-note{font-size:11px;color:#555;line-height:1.5}
+.supp-ev{display:inline-block;font-size:10px;padding:2px 7px;border-radius:10px;font-weight:600;margin-left:6px;vertical-align:middle}
+.supp-strong{background:#EAF3DE;color:#27500A}
+.supp-mod{background:#FAEEDA;color:#633806}
+.supp-lim{background:#FCEBEB;color:#791F1F}
+.time-block{background:#f5f5f5;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.time-label{font-size:11px;font-weight:600;color:#666;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.time-item{font-size:13px;color:#111;padding:3px 0;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #e0e0e0}
+.time-item:last-child{border-bottom:none}
+.time-dose{font-size:12px;color:#666;text-align:right;max-width:55%}
+.time-item.highlight{background:#FFF8E1;margin:0 -4px;padding:3px 4px;border-radius:4px}
+.time-item.highlight span{color:#854F0B;font-weight:500}
+.med-card{border-radius:12px;padding:12px 14px;margin-bottom:8px;border:1px solid}
+.med-card.active{background:#E6F1FB;border-color:#185FA5}
+.med-card.antibiotic{background:#FFF3E0;border-color:#E65100}
+.med-card.future{background:#F1EFE8;border-color:#5F5E5A}
+.med-name{font-size:14px;font-weight:600;margin-bottom:6px}
+.med-card.active .med-name{color:#0C447C}
+.med-card.antibiotic .med-name{color:#BF360C}
+.med-card.future .med-name{color:#444441}
+.med-rule{font-size:12px;line-height:1.6}
+.med-card.active .med-rule{color:#185FA5}
+.med-card.antibiotic .med-rule{color:#E65100}
+.med-card.future .med-rule{color:#5F5E5A}
+.warn-box{background:#FCEBEB;border-radius:8px;border:1px solid #A32D2D;padding:10px 12px;margin-bottom:8px}
+.warn-title{font-size:12px;font-weight:600;color:#791F1F;margin-bottom:4px}
+.warn-text{font-size:11px;color:#A32D2D;line-height:1.6}
+.good-box{background:#EAF3DE;border-radius:8px;border:1px solid #3B6D11;padding:10px 12px;margin-bottom:8px}
+.good-title{font-size:12px;font-weight:600;color:#27500A;margin-bottom:4px}
+.good-text{font-size:11px;color:#3B6D11;line-height:1.6}
+.info-box{background:#E6F1FB;border-radius:8px;border:1px solid #185FA5;padding:10px 12px;margin-bottom:8px}
+.info-title{font-size:12px;font-weight:600;color:#0C447C;margin-bottom:4px}
+.info-text{font-size:11px;color:#185FA5;line-height:1.6}
+.amber-box{background:#FAEEDA;border-radius:8px;border:1px solid #854F0B;padding:10px 12px;margin-bottom:8px}
+.amber-title{font-size:12px;font-weight:600;color:#633806;margin-bottom:4px}
+.amber-text{font-size:11px;color:#854F0B;line-height:1.6}
+.orange-box{background:#FFF3E0;border-radius:8px;border:1px solid #E65100;padding:10px 12px;margin-bottom:8px}
+.orange-title{font-size:12px;font-weight:600;color:#BF360C;margin-bottom:4px}
+.orange-text{font-size:11px;color:#E65100;line-height:1.6}
+.divider{height:1px;background:#e0e0e0;margin:12px 0}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.principle-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.principle-card{border-radius:8px;padding:10px;border:1px solid;text-align:center}
+.principle-card.sat{background:#EAF3DE;border-color:#3B6D11}
+.principle-card.raj{background:#FAEEDA;border-color:#854F0B}
+.principle-card.tam{background:#F1EFE8;border-color:#5F5E5A}
+.principle-label{font-size:13px;font-weight:600;margin-bottom:3px}
+.principle-card.sat .principle-label{color:#27500A}
+.principle-card.raj .principle-label{color:#633806}
+.principle-card.tam .principle-label{color:#444441}
+.principle-freq{font-size:11px}
+.principle-card.sat .principle-freq{color:#3B6D11}
+.principle-card.raj .principle-freq{color:#854F0B}
+.principle-card.tam .principle-freq{color:#5F5E5A}
+.v-badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;background:#f0f0f0;color:#666;border:1px solid #ccc;margin-left:6px;vertical-align:middle;letter-spacing:.03em}
+</style>
+</head>
+<body>
+
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search foods, supplements&#8230;" oninput="doSearch(this.value)" autocomplete="off" autocorrect="off" spellcheck="false">
+  <button class="clear-btn" id="clearBtn" onclick="clearSearch()">&#x2715;</button>
+</div>
+<div id="searchResults"></div>
+
+<div class="nav" id="mainNav">
+  <button class="on" onclick="show('key',this)">Key</button>
+  <button onclick="show('eat',this)">Eat freely</button>
+  <button onclick="show('moderate',this)">Moderation</button>
+  <button onclick="show('avoid',this)">Avoid</button>
+  <button onclick="show('schedule',this)">Schedule</button>
+  <button onclick="show('supps',this)">Supplements</button>
+  <button onclick="show('meds',this)">Medication</button>
+</div>
+
+<!-- KEY TAB -->
+<div id="key" class="panel on">
+  <div class="sec-title">How to read this guide <span class="v-badge">v5</span></div>
+  <div class="principle-row">
+    <div class="principle-card sat"><div class="principle-label">Sattvic</div><div class="principle-freq">Foundation &mdash; eat freely</div></div>
+    <div class="principle-card raj"><div class="principle-label">Rajasic</div><div class="principle-freq">Moderate &mdash; stimulating</div></div>
+    <div class="principle-card tam"><div class="principle-label">Tamasic</div><div class="principle-freq">Less often &mdash; not never</div></div>
+  </div>
+  <div class="sec-title">Tag legend</div>
+  <div class="legend" style="gap:6px;margin-bottom:16px">
+    <span class="tag g-sat">sattvic</span>
+    <span class="tag g-raj">rajasic</span>
+    <span class="tag g-tam">tamasic</span>
+    <span class="tag g-par">parietaria</span>
+    <span class="tag ev-doc">doctor</span>
+    <span class="tag ev-strong">strong evidence</span>
+    <span class="tag ev-mod">moderate evidence</span>
+    <span class="tag ev-weak">weaker evidence</span>
+  </div>
+  <div class="good-box">
+    <div class="good-title">Your allergy type: seasonal IgE &mdash; not histamine intolerance</div>
+    <div class="good-text">You have seasonal pollen allergy (Parietaria), dust, and cat allergy. These are immune reactions to external triggers &mdash; not a systemic problem clearing histamine from food. The histamine intolerance layer has been removed from this guide. Doctor&rsquo;s hard limits remain. Fermented foods return to moderation.</div>
+  </div>
+  <div class="amber-box">
+    <div class="amber-title">Tamasic foods &mdash; less often, not never</div>
+    <div class="amber-text">Tamasic foods are not forbidden. The goal is that sattvic foods form the foundation, with tamasic appearing infrequently rather than daily.</div>
+  </div>
+  <div class="info-box">
+    <div class="info-title">Parietaria cross-reactivity</div>
+    <div class="info-text">Foods marked with the purple parietaria tag may trigger symptoms due to protein similarity with Parietaria pollen &mdash; not histamine content. Test each one: if eyes, nose, or oral itch flare within 24&ndash;48h, reduce during peak season.</div>
+  </div>
+  <div class="good-box">
+    <div class="good-title">Augmentin course completed</div>
+    <div class="good-text">The sinusitis antibiotic course is done. Probiotic is back to evening with dinner — no more 2h gap needed. Fermented foods (kefir, kombucha, sauerkraut, miso, vinegar dressings) are now cleared for gradual reintroduction. Start small and increase over a few days.</div>
+  </div>
+  <div class="warn-box">
+    <div class="warn-title">Doctor&rsquo;s hard limits &mdash; built into Avoid tab</div>
+    <div class="warn-text">Salted snacks &middot; Liquor &amp; spirits &middot; Red wine &middot; Heavy drinking &middot; Sweet drinks &middot; Cured meat &middot; Spicy food &middot; Green tomatoes &middot; Eggplant &middot; Green pepper &middot; Fat aged cheese</div>
+  </div>
+</div>
+
+<!-- EAT FREELY TAB -->
+<div id="eat" class="panel">
+  <div class="sec-title">Eat freely &mdash; sattvic foundation</div>
+  <div class="food-row">
+    <div class="food-card green"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-strong">strong evidence</span></div><div class="food-title">Fresh proteins</div><div class="food-items">Chicken, turkey, lamb &mdash; cook and eat same day. Frozen fish thawed and cooked same day. Lentils, mung beans, chickpeas.</div></div>
+    <div class="food-card green"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-strong">strong evidence</span></div><div class="food-title">Whole grains</div><div class="food-items">Brown rice, quinoa, oats, amaranth, barley, millet, buckwheat. Boiled or baked potatoes, sweet potatoes.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card green"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-strong">strong evidence</span></div><div class="food-title">Safe vegetables</div><div class="food-items">Courgette, pumpkin, green beans, cucumber, lettuce, beet, leeks, kale (small amounts), spinach (cooked). Lightly steamed or cooked.</div></div>
+    <div class="food-card green"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-strong">strong evidence</span></div><div class="food-title">Fats</div><div class="food-items">Extra virgin olive oil (main fat). Ghee &mdash; sattvic. Pumpkin, sunflower, flax, chia seeds. Fresh almonds, walnuts.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card green"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-strong">strong evidence</span></div><div class="food-title">Safe fruits</div><div class="food-items">Apple, pear, blueberries, mango, papaya. Fresh and ripe.</div></div>
+    <div class="food-card green"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-strong">strong evidence</span></div><div class="food-title">Anti-inflammatory spices</div><div class="food-items">Turmeric, ginger, coriander, cinnamon, cardamom, parsley, thyme, oregano, black pepper (moderate).</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card green"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Raw local honey</div><div class="food-items">Small amounts. Anti-inflammatory. Local Tarragona honey may support Parietaria acclimatisation &mdash; anecdotal but harmless.</div></div>
+    <div class="food-card green"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-strong">strong evidence</span></div><div class="food-title">Herbal teas</div><div class="food-items">Ginger, rooibos, chamomile. Water as main drink.</div></div>
+  </div>
+  <div class="good-box">
+    <div class="good-title">The fresh rule</div>
+    <div class="good-text">Cook fresh. Eat within the same meal. Leftovers over 24h are tamasic (lost prana) and accumulate bacteria. This single habit covers most of what matters.</div>
+  </div>
+</div>
+
+<!-- MODERATION TAB -->
+<div id="moderate" class="panel">
+  <div class="sec-title">Moderation &mdash; observe your own reactions</div>
+  <div class="amber-box">
+    <div class="amber-title">How to use this tab</div>
+    <div class="amber-text">Try in small amounts. Note any symptoms within 24&ndash;48h (congestion, sinus pressure, eye itch, oral tingling). If no reaction, enjoy in moderation. Fermented foods are no longer avoided &mdash; histamine intolerance is not your condition. Hold kefir and kombucha until Augmentin course finishes.</div>
+  </div>
+
+  <div class="sec-title">Dairy</div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Fresh yogurt (live, plain)</div><div class="food-items">Fine. Fresh live yogurt &mdash; plain, unsweetened. Lower histamine than kefir. No restriction.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-weak">weaker evidence</span></div><div class="food-title">Fresh cow&rsquo;s milk</div><div class="food-items">Generally fine when very fresh. Avoid if it clearly increases mucus.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Fresh paneer (homemade)</div><div class="food-items">Fine. Fresh homemade only. Not aged cheese.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Eggs</div><div class="food-items">Fresh, eaten immediately after cooking. Test individual tolerance.</div></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec-title">Fermented foods &mdash; cleared for reintroduction</div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-sat">sattvic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Kefir (milk or water)</div><div class="food-items">Good probiotic source. Cleared for reintroduction. Start with small amounts &mdash; 1 tsp to 1 tbsp &mdash; and increase gradually.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-tam">tamasic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Kombucha</div><div class="food-items">Fermented tea. Fine in moderation. Some sugar &mdash; tamasic, less often.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-raj">rajasic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Miso &amp; soy sauce</div><div class="food-items">Fine in cooking. Small amounts as condiment or soup base.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-tam">tamasic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Sauerkraut &amp; vinegar dressings</div><div class="food-items">Fine in moderation. Sauerkraut is probiotic-rich. Vinegar dressings &mdash; small amounts.</div></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec-title">Other moderate items</div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-raj">rajasic</span><span class="tag ev-strong">strong evidence</span></div><div class="food-title">Garlic &amp; onion</div><div class="food-items">Strongly anti-inflammatory. Doctor did not flag them. Use freely in cooking.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-raj">rajasic</span><span class="tag ev-weak">weaker evidence</span></div><div class="food-title">Coffee &amp; tea</div><div class="food-items">Rajasic. 1 cup/day maximum. Not ideal for sinusitis (can dry mucous membranes).</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-tam">tamasic</span><span class="tag ev-strong">strong evidence</span></div><div class="food-title">Red tomato</div><div class="food-items">Ripe red tomato only. Doctor flagged green specifically &mdash; red is moderate. Small amounts, cooked.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-raj">rajasic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Fresh fish &amp; seafood</div><div class="food-items">Only very fresh &mdash; cook and eat immediately. Never canned, smoked, or from yesterday.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-tam">tamasic</span><span class="tag ev-weak">weaker evidence</span></div><div class="food-title">Banana</div><div class="food-items">Tamasic. Test &mdash; if no reaction, fine occasionally.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-tam">tamasic</span><span class="tag ev-weak">weaker evidence</span></div><div class="food-title">Avocado</div><div class="food-items">Tamasic. Test in small amounts.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-tam">tamasic</span><span class="tag ev-weak">weaker evidence</span></div><div class="food-title">Mushrooms</div><div class="food-items">Most people tolerate them fine. Test individually.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-tam">tamasic</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Chocolate &amp; cocoa</div><div class="food-items">Tamasic. Eat rarely. Not restricted on histamine grounds, just tamasic frequency.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-tam">tamasic</span><span class="tag ev-weak">weaker evidence</span></div><div class="food-title">Citrus fruits</div><div class="food-items">Individual response variable. Test. Not restricted on histamine grounds.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-tam">tamasic</span><span class="tag ev-weak">weaker evidence</span></div><div class="food-title">Strawberries</div><div class="food-items">Test individually. No longer avoided on histamine grounds &mdash; histamine intolerance not your condition.</div></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec-title">Parietaria cross-reactive &mdash; test individually</div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-par">parietaria</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Carrots &amp; celery</div><div class="food-items">Parietaria cross-reactive. Otherwise safe and sattvic. If no eye or oral reaction, fine to eat.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-par">parietaria</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Fennel</div><div class="food-items">Parietaria cross-reactive. Sattvic. Reduce if symptoms flare within 24&ndash;48h.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-par">parietaria</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Peaches &amp; watermelon</div><div class="food-items">Parietaria cross-reactive. Individually variable &mdash; test one at a time.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-par">parietaria</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Melon &amp; cherries</div><div class="food-items">Parietaria cross-reactive. Test during low-pollen days first.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-par">parietaria</span><span class="tag ev-weak">weaker evidence</span></div><div class="food-title">Kiwi</div><div class="food-items">Parietaria cross-reactive. Introduce slowly.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-par">parietaria</span><span class="tag ev-mod">moderate evidence</span></div><div class="food-title">Peas &amp; mulberries</div><div class="food-items">Parietaria cross-reactive. Many people tolerate peas fine. Test.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card amber"><div class="tags"><span class="tag g-par">parietaria</span><span class="tag ev-mod">moderate evidence</span><span class="tag g-sat">sattvic</span></div><div class="food-title">Nettle tea</div><div class="food-items">Parietaria cross-reactive as a food/tea. Nettle supplement (extract capsule) is different &mdash; introduce either form slowly.</div></div>
+    <div class="food-card amber"><div class="tags"><span class="tag g-par">parietaria</span><span class="tag ev-mod">moderate evidence</span><span class="tag g-sat">sattvic</span></div><div class="food-title">Basil</div><div class="food-items">Parietaria cross-reactive. Small culinary amounts may be fine. Avoid large portions during peak pollen weeks.</div></div>
+  </div>
+</div>
+
+<!-- AVOID TAB -->
+<div id="avoid" class="panel">
+  <div class="sec-title">Avoid &mdash; doctor&rsquo;s hard limits</div>
+  <div class="warn-box">
+    <div class="warn-title">Doctor&rsquo;s absolute avoids</div>
+    <div class="warn-text">Salted snacks &middot; Liquor &amp; spirits &middot; Red wine &middot; Heavy drinking &middot; Sweet drinks &middot; Cured meat (jam&oacute;n, salami, chorizo, smoked) &middot; Spicy food (hot chili, cayenne) &middot; Green tomatoes &middot; Eggplant &middot; Green pepper &middot; Fat aged cheese</div>
+  </div>
+  <div class="food-row">
+    <div class="food-card red"><div class="tags"><span class="tag ev-doc">doctor</span><span class="tag g-tam">tamasic</span></div><div class="food-title">Alcohol</div><div class="food-items">All alcohol. Red wine especially harmful. Spirits absolute avoid. Doctor&rsquo;s hard limit.</div></div>
+    <div class="food-card red"><div class="tags"><span class="tag ev-doc">doctor</span><span class="tag g-tam">tamasic</span></div><div class="food-title">Cured &amp; smoked meats</div><div class="food-items">Jam&oacute;n curado, salami, chorizo, smoked meats. Doctor hard limit.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card red"><div class="tags"><span class="tag ev-doc">doctor</span></div><div class="food-title">Green tomatoes &amp; eggplant</div><div class="food-items">Doctor-flagged. Red tomato goes to moderation.</div></div>
+    <div class="food-card red"><div class="tags"><span class="tag ev-doc">doctor</span></div><div class="food-title">Green pepper &amp; fat aged cheese</div><div class="food-items">Manchego, parmesan, cheddar, gouda. Doctor hard limit.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card red"><div class="tags"><span class="tag g-tam">tamasic</span></div><div class="food-title">Stale / reheated food</div><div class="food-items">Leftovers over 24h. Tamasic (lost prana) and accumulate bacteria. Cook fresh daily.</div></div>
+    <div class="food-card red"><div class="tags"><span class="tag g-tam">tamasic</span></div><div class="food-title">Processed &amp; packaged food</div><div class="food-items">Fast food, frozen dinners, canned foods, preservative-heavy snacks.</div></div>
+  </div>
+  <div class="food-row">
+    <div class="food-card red"><div class="tags"><span class="tag ev-doc">doctor</span><span class="tag g-tam">tamasic</span></div><div class="food-title">Salted snacks &amp; sweet drinks</div><div class="food-items">Crisps, salted nuts, sodas, flavoured juices, energy drinks. Doctor explicit list.</div></div>
+    <div class="food-card red"><div class="tags"><span class="tag g-tam">tamasic</span></div><div class="food-title">Pineapple &amp; dried fruit</div><div class="food-items">High sugar concentration. Dried fruit: tamasic. Pineapple: avoid.</div></div>
+  </div>
+  <div class="warn-box">
+    <div class="warn-title">Grapefruit &mdash; Ebastel Forte specific</div>
+    <div class="warn-text">Grapefruit inhibits CYP3A4, the enzyme that metabolises ebastine. Avoid grapefruit and grapefruit juice. Other fruit juices are fine.</div>
+  </div>
+  <div class="good-box">
+    <div class="good-title">Fermented foods moved to Moderation</div>
+    <div class="good-text">Kefir, kombucha, sauerkraut, miso, soy sauce, and live yogurt are no longer in Avoid. Histamine intolerance is not your condition. Reintroduce after Augmentin course finishes.</div>
+  </div>
+</div>
+
+<!-- SCHEDULE TAB -->
+<div id="schedule" class="panel">
+  <div class="sec-title">Daily rhythm</div>
+  <div class="good-box">
+    <div class="good-title">Ebastel Forte: take with food</div>
+    <div class="good-text">Food increases ebastine bioavailability 1.5&ndash;2x. Take with breakfast. Water or any juice except grapefruit is fine. No interaction with Augmentin.</div>
+  </div>
+  <div class="time-block">
+    <div class="time-label">On waking</div>
+    <div class="time-item"><span>Saline nasal rinse</span><span class="time-dose">flush overnight allergens</span></div>
+  </div>
+  <div class="time-block">
+    <div class="time-label">Breakfast &mdash; with food</div>
+    <div class="time-item"><span>Ebastel Forte 20 mg</span><span class="time-dose">with meal</span></div>
+    <div class="time-item"><span>Vitamin C</span><span class="time-dose">500 mg</span></div>
+    <div class="time-item"><span>Quercetin</span><span class="time-dose">500 mg</span></div>
+    <div class="time-item"><span>Omega-3</span><span class="time-dose">1 capsule</span></div>
+    <div class="time-item"><span>Stinging nettle</span><span class="time-dose">150 mg &mdash; if tolerated</span></div>
+  </div>
+  <div class="time-block">
+    <div class="time-label">Midday (with lunch)</div>
+    <div class="time-item"><span>Quercetin</span><span class="time-dose">500 mg (2nd dose)</span></div>
+    <div class="time-item"><span>NAC</span><span class="time-dose">600 mg &mdash; if cleared by doctor</span></div>
+  </div>
+  <div class="time-block">
+    <div class="time-label">Evening (with dinner)</div>
+    <div class="time-item"><span>Vitamin C</span><span class="time-dose">500 mg (2nd dose)</span></div>
+    <div class="time-item"><span>Omega-3</span><span class="time-dose">2nd capsule if brand splits dose</span></div>
+    <div class="time-item"><span>Probiotic</span><span class="time-dose">with dinner</span></div>
+  </div>
+  <div class="time-block">
+    <div class="time-label">Before bed</div>
+    <div class="time-item"><span>Saline nasal rinse</span><span class="time-dose">clear day&rsquo;s pollen load</span></div>
+    <div class="time-item"><span>HEPA air purifier</span><span class="time-dose">running overnight</span></div>
+  </div>
+  <div class="good-box">
+    <div class="good-title">Course complete</div>
+    <div class="good-text">Augmentin finished. Probiotic with dinner. Fermented foods cleared &mdash; reintroduce gradually over a few days.</div>
+  </div>
+  <div class="divider"></div>
+  <div class="sec-title">Sattvic meal structure</div>
+  <div class="time-block">
+    <div class="time-item"><span>1/2 plate</span><span class="time-dose">cooked vegetables</span></div>
+    <div class="time-item"><span>1/4 plate</span><span class="time-dose">fresh protein or legumes</span></div>
+    <div class="time-item"><span>1/4 plate</span><span class="time-dose">whole grain or potato</span></div>
+    <div class="time-item"><span>Fat</span><span class="time-dose">ghee or olive oil</span></div>
+    <div class="time-item"><span>Flavour</span><span class="time-dose">turmeric, ginger, coriander</span></div>
+    <div class="time-item"><span>Rule</span><span class="time-dose">cook fresh &mdash; not reheated</span></div>
+  </div>
+  <div class="divider"></div>
+  <div class="sec-title">Daily symptom tracker &mdash; 0 to 10</div>
+  <div class="time-block">
+    <div class="time-item"><span>Nasal blockage</span><span class="time-dose">0&ndash;10</span></div>
+    <div class="time-item"><span>Sinus pressure</span><span class="time-dose">0&ndash;10</span></div>
+    <div class="time-item"><span>Sneezing / runny nose</span><span class="time-dose">0&ndash;10</span></div>
+    <div class="time-item"><span>Eye symptoms</span><span class="time-dose">0&ndash;10</span></div>
+    <div class="time-item"><span>Energy</span><span class="time-dose">0&ndash;10</span></div>
+    <div class="time-item"><span>Food reaction?</span><span class="time-dose">note what</span></div>
+  </div>
+</div>
+
+<!-- SUPPLEMENTS TAB -->
+<div id="supps" class="panel">
+  <div class="sec-title">Supplement stack</div>
+  <div class="sup-card">
+    <div class="sup-name">Vitamin C <span class="supp-ev supp-strong">strong</span></div>
+    <div class="sup-dose">500 mg morning + 500 mg evening</div>
+    <div class="sup-note">Natural antihistamine and antioxidant. Reduces histamine load, supports sinus and immune function. Ascorbic acid or buffered form.</div>
+  </div>
+  <div class="sup-card">
+    <div class="sup-name">Quercetin <span class="supp-ev supp-strong">strong</span></div>
+    <div class="sup-dose">500 mg morning + 500 mg midday</div>
+    <div class="sup-note">Mast-cell stabiliser &mdash; reduces histamine release upstream of where ebastine acts. Take with vitamin C for synergy. Allow 2&ndash;3 weeks for full effect.</div>
+  </div>
+  <div class="sup-card">
+    <div class="sup-name">Omega-3 (fish oil) <span class="supp-ev supp-strong">strong</span></div>
+    <div class="sup-dose">1000 mg EPA+DHA/day</div>
+    <div class="sup-note">Reduces systemic inflammation. Well-supported for rhinitis and sinusitis. Take with food. Check EPA+DHA combined total on label.</div>
+  </div>
+  <div class="sup-card">
+    <div class="sup-name">Stinging nettle leaf <span class="supp-ev supp-mod">moderate</span></div>
+    <div class="sup-dose">150 mg freeze-dried extract/day</div>
+    <div class="sup-note">Inhibits H1 receptor, mast cell tryptase, COX-1 and COX-2. Parietaria cross-reactive &mdash; introduce slowly. Stop if symptoms worsen.</div>
+  </div>
+  <div class="sup-card">
+    <div class="sup-name">NAC (N-acetylcysteine) <span class="supp-ev supp-mod">moderate</span></div>
+    <div class="sup-dose">600 mg with lunch &mdash; verify with doctor first</div>
+    <div class="sup-note">Mucolytic: thins mucus, supports sinus drainage. Check against Augmentin &mdash; generally compatible but confirm with prescribing doctor.</div>
+  </div>
+  <div class="sup-card">
+    <div class="sup-name">Probiotic <span class="supp-ev supp-mod">moderate</span></div>
+    <div class="sup-dose">Daily capsule with dinner</div>
+    <div class="sup-note">Choose: L. rhamnosus GG, L. salivarius, Bifidobacterium strains. Avoid L. casei and L. bulgaricus (histamine-producing). Capsule, not yogurt. Antibiotic course is done &mdash; no timing restriction needed.</div>
+  </div>
+  <div class="sup-card">
+    <div class="sup-name">Zeolite clinoptilolite <span class="supp-ev supp-lim">limited</span></div>
+    <div class="sup-dose">Small dose once daily, 2h away from all meds</div>
+    <div class="sup-note">Experimental. Low evidence quality. Stop if no benefit after 3 weeks or if constipation occurs.</div>
+  </div>
+</div>
+
+<!-- MEDICATION TAB -->
+<div id="meds" class="panel">
+  <div class="sec-title">Your medication</div>
+  <div class="med-card future">
+    <div class="med-name">Augmentin 875mg/125mg &mdash; sinusitis course completed (April&ndash;May 2026)</div>
+    <div class="med-rule">Amoxicillin/clavulanate. Course finished. Notes for reference: no CYP3A4 interaction with ebastine. Probiotic needed 2h after each dose during the course. Fermented foods held during course to avoid gut turbulence &mdash; now cleared.</div>
+  </div>
+  <div class="med-card active">
+    <div class="med-name">Ebastine 20 mg &mdash; Ebastel Forte (current)</div>
+    <div class="med-rule">Second-generation non-sedating H1 antihistamine. Metabolised by CYP3A4 to active form carebastine. Once daily, 24h coverage. Take with food &mdash; bioavailability increases 1.5&ndash;2x with a meal. Water or any juice except grapefruit is fine. No interaction with Augmentin.</div>
+  </div>
+  <div class="warn-box">
+    <div class="warn-title">CYP3A4 drug interactions &mdash; ebastine only</div>
+    <div class="warn-text">Azole antifungals (ketoconazole, fluconazole) and macrolide antibiotics (erythromycin, clarithromycin) raise ebastine plasma levels. Augmentin is a beta-lactam, NOT a macrolide &mdash; no interaction. Tell your doctor you are on Ebastel if they prescribe antifungals in future.</div>
+  </div>
+  <div class="good-box">
+    <div class="good-title">All supplements safe alongside both medications</div>
+    <div class="good-text">Quercetin, vitamin C, omega-3, and stinging nettle have no known clinically significant interaction with ebastine or Augmentin. Probiotic timing is the only thing to manage (2h gap from Augmentin).</div>
+  </div>
+  <div class="med-card future">
+    <div class="med-name">Fexofenadine (Telfast) &mdash; if you switch</div>
+    <div class="med-rule">Rule flips: take on empty stomach with water only, before a meal. All fruit juices (apple, orange, grapefruit) reduce absorption by up to 70&ndash;77% &mdash; avoid within 4h before and 2h after dose. CYP3A4 interactions disappear. All supplements stay identical.</div>
+  </div>
+</div>
+
+<script>
+var INDEX = [
+  {t:"Fresh proteins",b:"Chicken, turkey, lamb - cook and eat same day. Frozen fish thawed and cooked same day. Lentils, mung beans, chickpeas.",c:"green",s:"Eat freely"},
+  {t:"Whole grains",b:"Brown rice, quinoa, oats, amaranth, barley, millet, buckwheat. Boiled or baked potatoes, sweet potatoes.",c:"green",s:"Eat freely"},
+  {t:"Safe vegetables",b:"Courgette, pumpkin, green beans, cucumber, lettuce, beet, leeks, kale (small amounts), spinach (cooked). Lightly steamed or cooked.",c:"green",s:"Eat freely"},
+  {t:"Fats",b:"Extra virgin olive oil (main fat). Ghee - sattvic. Pumpkin, sunflower, flax, chia seeds. Fresh almonds, walnuts.",c:"green",s:"Eat freely"},
+  {t:"Safe fruits",b:"Apple, pear, blueberries, mango, papaya. Fresh and ripe.",c:"green",s:"Eat freely"},
+  {t:"Anti-inflammatory spices",b:"Turmeric, ginger, coriander, cinnamon, cardamom, parsley, thyme, oregano, black pepper (moderate).",c:"green",s:"Eat freely"},
+  {t:"Herbal teas",b:"Ginger, rooibos, chamomile. Water as main drink.",c:"green",s:"Eat freely"},
+  {t:"Raw local honey",b:"Small amounts. Anti-inflammatory. Local Tarragona honey may support Parietaria acclimatisation.",c:"green",s:"Eat freely"},
+  {t:"Fresh yogurt",b:"Fresh live yogurt - plain, unsweetened. No restriction.",c:"amber",s:"Moderation"},
+  {t:"Fresh cow milk",b:"Generally fine when very fresh. Avoid if it clearly increases mucus.",c:"amber",s:"Moderation"},
+  {t:"Fresh paneer (homemade)",b:"Fresh homemade only. Not aged cheese.",c:"amber",s:"Moderation"},
+  {t:"Eggs",b:"Fresh, eaten immediately after cooking. Test individual tolerance.",c:"amber",s:"Moderation"},
+  {t:"Kefir",b:"Good probiotic source. Reintroduce after Augmentin course. Start with small amounts.",c:"amber",s:"Moderation - after Augmentin"},
+  {t:"Kombucha",b:"Fermented tea. Fine in moderation after Augmentin course. Some sugar - tamasic, less often.",c:"amber",s:"Moderation - after Augmentin"},
+  {t:"Miso and soy sauce",b:"Fine in cooking. Small amounts as condiment or soup base after Augmentin course ends.",c:"amber",s:"Moderation - after Augmentin"},
+  {t:"Sauerkraut and vinegar dressings",b:"Fine in moderation after Augmentin. Sauerkraut is probiotic-rich.",c:"amber",s:"Moderation - after Augmentin"},
+  {t:"Garlic and onion",b:"Strongly anti-inflammatory. Doctor did not flag them. Use freely in cooking.",c:"amber",s:"Moderation"},
+  {t:"Coffee and tea",b:"Rajasic. 1 cup/day maximum. Not ideal for sinusitis.",c:"amber",s:"Moderation"},
+  {t:"Red tomato",b:"Ripe red tomato only. Doctor flagged green specifically - red is moderate. Small amounts, cooked.",c:"amber",s:"Moderation"},
+  {t:"Fresh fish and seafood",b:"Only very fresh - cook and eat immediately. Never canned, smoked, or from yesterday.",c:"amber",s:"Moderation"},
+  {t:"Banana",b:"Tamasic. Test - if no reaction, fine occasionally.",c:"amber",s:"Moderation"},
+  {t:"Avocado",b:"Tamasic. Test in small amounts.",c:"amber",s:"Moderation"},
+  {t:"Mushrooms",b:"Most people tolerate them fine. Test individually.",c:"amber",s:"Moderation"},
+  {t:"Chocolate and cocoa",b:"Tamasic. Eat rarely. Not restricted on histamine grounds.",c:"amber",s:"Moderation"},
+  {t:"Citrus fruits",b:"Individual response variable. Test. Not restricted on histamine grounds.",c:"amber",s:"Moderation"},
+  {t:"Strawberries",b:"Test individually. No longer avoided - histamine intolerance is not your condition.",c:"amber",s:"Moderation"},
+  {t:"Carrots and celery",b:"Parietaria cross-reactive. Otherwise safe and sattvic. If no eye or oral reaction, fine to eat.",c:"amber",s:"Moderation - Parietaria"},
+  {t:"Fennel",b:"Parietaria cross-reactive. Sattvic. Reduce if symptoms flare within 24-48h.",c:"amber",s:"Moderation - Parietaria"},
+  {t:"Peaches and watermelon",b:"Parietaria cross-reactive. Individually variable - test one at a time.",c:"amber",s:"Moderation - Parietaria"},
+  {t:"Melon and cherries",b:"Parietaria cross-reactive. Test during low-pollen days first.",c:"amber",s:"Moderation - Parietaria"},
+  {t:"Kiwi",b:"Parietaria cross-reactive. Introduce slowly.",c:"amber",s:"Moderation - Parietaria"},
+  {t:"Peas and mulberries",b:"Parietaria cross-reactive. Many people tolerate peas fine. Test.",c:"amber",s:"Moderation - Parietaria"},
+  {t:"Nettle tea",b:"Parietaria cross-reactive as a food/tea. Nettle supplement capsule is different - introduce either form slowly.",c:"amber",s:"Moderation - Parietaria"},
+  {t:"Basil",b:"Parietaria cross-reactive. Small culinary amounts may be fine. Avoid large portions during peak pollen weeks.",c:"amber",s:"Moderation - Parietaria"},
+  {t:"Alcohol",b:"All alcohol. Red wine especially harmful. Doctor hard limit.",c:"red",s:"Avoid"},
+  {t:"Cured and smoked meats",b:"Jamon curado, salami, chorizo, smoked meats. Doctor hard limit.",c:"red",s:"Avoid"},
+  {t:"Green tomatoes and eggplant",b:"Doctor-flagged. Red tomato goes to moderation.",c:"red",s:"Avoid"},
+  {t:"Green pepper and fat aged cheese",b:"Manchego, parmesan, cheddar, gouda. Doctor hard limit.",c:"red",s:"Avoid"},
+  {t:"Stale and reheated food",b:"Leftovers over 24h. Tamasic (lost prana) and accumulate bacteria. Cook fresh daily.",c:"red",s:"Avoid"},
+  {t:"Processed and packaged food",b:"Fast food, frozen dinners, canned foods, preservative-heavy snacks.",c:"red",s:"Avoid"},
+  {t:"Salted snacks and sweet drinks",b:"Crisps, salted nuts, sodas, flavoured juices, energy drinks. Doctor explicit list.",c:"red",s:"Avoid"},
+  {t:"Pineapple and dried fruit",b:"High sugar. Pineapple avoid. Dried fruit tamasic.",c:"red",s:"Avoid"},
+  {t:"Grapefruit",b:"Inhibits CYP3A4, the enzyme that metabolises ebastine. Avoid grapefruit and grapefruit juice.",c:"red",s:"Avoid - Ebastel specific"},
+  {t:"Vitamin C",b:"500 mg morning + 500 mg evening. Natural antihistamine and antioxidant.",c:"green",s:"Supplements"},
+  {t:"Quercetin",b:"500 mg morning + 500 mg midday. Mast-cell stabiliser. Take with vitamin C for synergy.",c:"green",s:"Supplements"},
+  {t:"Omega-3 fish oil",b:"1000 mg EPA+DHA/day. Reduces systemic inflammation. Well-supported for rhinitis and sinusitis.",c:"green",s:"Supplements"},
+  {t:"Stinging nettle leaf",b:"150 mg freeze-dried extract/day. Parietaria cross-reactive - introduce slowly.",c:"amber",s:"Supplements"},
+  {t:"NAC N-acetylcysteine",b:"600 mg with lunch - verify with doctor first. Mucolytic: thins mucus, supports sinus drainage.",c:"amber",s:"Supplements"},
+  {t:"Probiotic",b:"Daily capsule. L. rhamnosus GG, L. salivarius, Bifidobacterium. Take 2h after Augmentin during antibiotic course.",c:"amber",s:"Supplements"},
+  {t:"Zeolite clinoptilolite",b:"Small dose once daily, 2h away from all meds. Experimental. Limited evidence.",c:"red",s:"Supplements"},
+  {t:"Augmentin amoxicillin",b:"875mg/125mg sinusitis course - completed April-May 2026. No longer active. Probiotic timing restriction lifted.",c:"amber",s:"Medication"},
+  {t:"Ebastine Ebastel Forte",b:"20 mg once daily with food. Bioavailability increases 1.5-2x with a meal. Avoid grapefruit. CYP3A4 metabolised.",c:"green",s:"Medication"},
+  {t:"Fexofenadine Telfast",b:"Take on empty stomach with water only. All fruit juices reduce absorption by 70-77% - avoid within 4h before and 2h after.",c:"amber",s:"Medication"}
+];
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+
+function hl(text, q){
+  if(!q) return esc(text);
+  var safe = esc(text);
+  var safeQ = esc(q).replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  return safe.replace(new RegExp("("+safeQ+")","gi"),"<mark>$1</mark>");
+}
+
+function doSearch(q){
+  var nav = document.getElementById("mainNav");
+  var panels = document.querySelectorAll(".panel");
+  var resultsEl = document.getElementById("searchResults");
+  var clearBtn = document.getElementById("clearBtn");
+  q = q.trim();
+  clearBtn.style.display = q ? "block" : "none";
+  if(!q){
+    resultsEl.innerHTML = "";
+    nav.style.display = "flex";
+    panels.forEach(function(p){
+      if(p.classList.contains("was-on")){p.classList.add("on");p.classList.remove("was-on");}
+    });
+    return;
+  }
+  nav.style.display = "none";
+  panels.forEach(function(p){
+    if(p.classList.contains("on")){p.classList.add("was-on");p.classList.remove("on");}
+  });
+  var ql = q.toLowerCase();
+  var hits = INDEX.filter(function(i){
+    return i.t.toLowerCase().indexOf(ql)!==-1 || i.b.toLowerCase().indexOf(ql)!==-1;
+  });
+  if(!hits.length){
+    resultsEl.innerHTML = "<div class='sr-empty'>No results for \""+esc(q)+"\"</div>";
+    return;
+  }
+  resultsEl.innerHTML = hits.map(function(i){
+    return "<div class='sr-item "+i.c+"'><div class='sr-title'>"+hl(i.t,q)+"</div><div class='sr-body'>"+hl(i.b,q)+"</div><div class='sr-meta'>"+esc(i.s)+"</div></div>";
+  }).join("");
+}
+
+function clearSearch(){
+  var inp = document.getElementById("searchInput");
+  inp.value = "";
+  doSearch("");
+}
+
+function show(id,btn){
+  clearSearch();
+  document.querySelectorAll(".panel").forEach(function(p){p.classList.remove("on");p.classList.remove("was-on");});
+  document.querySelectorAll(".nav button").forEach(function(b){b.classList.remove("on");});
+  document.getElementById(id).classList.add("on");
+  btn.classList.add("on");
+}
+</script>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
